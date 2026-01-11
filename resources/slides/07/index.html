@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тестирование — Sport Cube</title>
+
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/skeleton/2.0.4/skeleton.min.css">
+  <link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body>
+
+  <div id="test-container" class="mb-40">
+    <h1 class="mb-20">Контрольный тест</h1>
+
+    <form id="questions_form">
+
+      <div class="input-group mb-20">
+        <p>Какой архитектурный подход используется во frontend Sport Cube?</p>
+        <label><input type="radio" name="q1" class="q1" required> MPA</label><br>
+        <label><input type="radio" name="q1" class="q1"> SPA</label><br>
+        <label><input type="radio" name="q1" class="q1"> SSR без клиента</label>
+      </div>
+
+      <div class="input-group mb-20">
+        <p>Какая библиотека используется для построения интерфейса?</p>
+        <label><input type="radio" name="q2" class="q2" required> Vue</label><br>
+        <label><input type="radio" name="q2" class="q2"> React</label><br>
+        <label><input type="radio" name="q2" class="q2"> AngularJS</label>
+      </div>
+
+      <div class="input-group mb-20">
+        <p>Какие задачи решает frontend Sport Cube? (несколько вариантов)</p>
+        <label><input type="checkbox" class="q3"> Отображение тренировок</label><br>
+        <label><input type="checkbox" class="q3"> AI-анализ данных</label><br>
+        <label><input type="checkbox" class="q3"> Визуализация метрик</label>
+      </div>
+
+      <div class="input-group mb-20">
+        <p>Какой язык используется для типизации кода?</p>
+        <label><input type="radio" name="q4" class="q4" required> JavaScript</label><br>
+        <label><input type="radio" name="q4" class="q4"> TypeScript</label><br>
+        <label><input type="radio" name="q4" class="q4"> Python</label>
+      </div>
+
+      <div class="input-group mb-20">
+        <p>Какие технологии используются для связи с backend? (несколько вариантов)</p>
+        <label><input type="checkbox" class="q5"> REST API</label><br>
+        <label><input type="checkbox" class="q5"> GraphQL</label><br>
+        <label><input type="checkbox" class="q5"> FTP</label>
+      </div>
+
+      <button type="submit" class="button button-primary">
+        Завершить тест
+      </button>
+    </form>
+  </div>
+
+  <div id="result-container" style="display:none">
+    <h1 class="mb-20">Результаты тестирования</h1>
+    <p id="summary" class="mb-10"></p>
+    <p id="final" class="mb-20"></p>
+  </div>
+
+  <script>
+    const ANSWERS = [
+      { type: 'radio', input: document.querySelectorAll('.q1'), value: 2 },
+      { type: 'radio', input: document.querySelectorAll('.q2'), value: 2 },
+      { type: 'checkbox', input: document.querySelectorAll('.q3'), value: [1, 3] },
+      { type: 'radio', input: document.querySelectorAll('.q4'), value: 2 },
+      { type: 'checkbox', input: document.querySelectorAll('.q5'), value: [1, 2] }
+    ]
+
+    function checkFormScore() {
+      let correct = 0
+
+      for (const a of ANSWERS) {
+        if (a.type === 'radio') {
+          if (a.input[a.value - 1].checked) correct++
+        }
+
+        if (a.type === 'checkbox') {
+          const checked = []
+          a.input.forEach((el, i) => el.checked && checked.push(i + 1))
+
+          if (
+            checked.length === a.value.length &&
+            a.value.every(v => checked.includes(v))
+          ) {
+            correct++
+          }
+        }
+      }
+
+      return correct
+    }
+
+    document
+      .querySelector('#questions_form')
+      .addEventListener('submit', e => {
+        e.preventDefault()
+
+        const trueAnswers = checkFormScore()
+        const total = ANSWERS.length
+
+        const TEST_MAX_SCORE = 100 - 63
+
+        const testScore = Math.round(
+          TEST_MAX_SCORE * (trueAnswers / total)
+        )
+
+        document.getElementById('test-container').style.display = 'none'
+        document.getElementById('result-container').style.display = 'block'
+        document.getElementById('summary').innerText =
+          `Набрано баллов за тест: ${testScore} из ${TEST_MAX_SCORE}`
+
+        window.parent.postMessage({
+          message: 'finish',
+          trueAnswers,
+          questionsCount: total
+        }, '*')
+      })
+
+      window.addEventListener('message', event => {
+        if (!event.data || event.data.message !== 'result') return
+
+        const { slidesScore, testScore, finalScore } = event.data
+
+        const statusText =
+          finalScore >= 85
+            ? 'Курс успешно пройден'
+            : 'Курс не пройден'
+
+        document.getElementById('final').innerText =
+          `Итоговый результат: ${finalScore} из 100
+          Статус: ${statusText}`
+      })
+
+  </script>
+
+</body>
+</html>

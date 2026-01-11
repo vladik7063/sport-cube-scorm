@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.slides {
+  width: 100%;
+  height: 90vh;
+}
+
+.mb-20 { margin-bottom: 20px; }
+.mb-30 { margin-bottom: 30px; }
+.mb-40 { margin-bottom: 40px; }
+
+.flex {
+  display: flex;
+}
+
+.justify-center {
+  justify-content: center;
+}
